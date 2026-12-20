@@ -28,4 +28,9 @@ jobs:
       - run: npm test
       - name: The tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      - run: npm publish --access public
+      # The first version was published by hand, before npm knew this workflow.
+      - name: Skip a version npm already has
+        id: published
+        run: npm view "$(node -p 'require("./package.json").name')@$(node -p 'require("./package.json").version')" version >/dev/null 2>&1 && echo yes=true >> "$GITHUB_OUTPUT" || true
+      - if: steps.published.outputs.yes != 'true'
+        run: npm publish --access public
