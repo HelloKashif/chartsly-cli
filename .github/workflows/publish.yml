@@ -20,11 +20,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: package.json
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@latest
-      - run: npm install
+      - run: npm ci
       - run: npm test
       - name: The tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
