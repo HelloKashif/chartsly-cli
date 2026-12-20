@@ -1,0 +1,31 @@
+# Publishes the package to npm when a version tag (v0.1.1, v1.2.0-rc.1) is pushed. npm
+# authenticates this workflow by trusted publishing (GitHub's OIDC token): the package's npm
+# settings name this repository and this file, no npm token is stored anywhere, and npm adds a
+# provenance statement on its own.
+name: Publish
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package.json
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
+      - run: npm install
+      - run: npm test
+      - name: The tag matches package.json
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm publish --access public
