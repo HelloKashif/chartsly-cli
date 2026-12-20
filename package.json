@@ -10,7 +10,7 @@
   "type": "module",
   "bin": { "chartsly": "./dist/cli.js" },
   "files": ["dist", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=20" },
   "scripts": {
     "link-sdk": "npm install --no-save ../chartsly-js",
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
