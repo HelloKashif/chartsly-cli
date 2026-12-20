@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { parseCsv, chartData } from "../dist/csv.js";
 
 const run = promisify(execFile);
-const CLI = new URL("../dist/cli.js", import.meta.url).pathname;
+const CLI = new URL("../bin/chartsly.js", import.meta.url).pathname;
 
 /** A small stand-in for the API: templates and their layers, in memory. */
 function fakeApi() {

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 
-const CLI = new URL("../dist/cli.js", import.meta.url).pathname;
+const CLI = new URL("../bin/chartsly.js", import.meta.url).pathname;
 
 /** A stand-in for Chartsly's sign-in (OAuth with PKCE) and the few API routes the CLI lists. */
 function fakeChartsly({ badState = false } = {}) {

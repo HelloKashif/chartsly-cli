@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Chartsly, ChartslyError, chartUrl, ogUrl } from "chartsly";
 import { AuthError, browserLogin, clear, configDir, DEFAULT_API, load, openInBrowser, save, storedKey } from "./auth.js";
@@ -296,7 +294,3 @@ async function pullOneFor(api: Chartsly, id: string) {
   const { pullOne } = await import("./templates.js");
   return pullOne(api, id);
 }
-
-// Run when started as the program (through npm's bin link or shim too), not when imported.
-const started = process.argv[1] ? realpathSync(process.argv[1]) : "";
-if (started === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

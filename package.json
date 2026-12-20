@@ -1,22 +1,46 @@
 {
   "name": "@chartsly/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Render images and charts from your terminal, and keep your templates as files in git.",
-  "keywords": ["chartsly", "cli", "chart", "og image", "templates as code", "image generation"],
+  "keywords": [
+    "chartsly",
+    "cli",
+    "chart",
+    "og image",
+    "templates as code",
+    "image generation"
+  ],
   "homepage": "https://chartsly.com/docs/sdks",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/HelloKashif/chartsly-cli.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HelloKashif/chartsly-cli.git"
+  },
   "bugs": "https://github.com/HelloKashif/chartsly-cli/issues",
   "type": "module",
-  "bin": { "chartsly": "./dist/cli.js" },
-  "files": ["dist", "README.md", "LICENSE"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "chartsly": "bin/chartsly.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "link-sdk": "npm install --no-save ../chartsly-js",
-    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
     "prepublishOnly": "npm run build"
   },
-  "dependencies": { "chartsly": "^0.1.0" },
-  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.6.0" }
+  "dependencies": {
+    "chartsly": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
 }
