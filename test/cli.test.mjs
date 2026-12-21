@@ -108,6 +108,21 @@ test("a refusal prints its message and exits 1", async () => {
   } finally { api.close(); }
 });
 
+test("a refused chart URL prints the API's message", async () => {
+  const server = createServer((req, res) => {
+    res.writeHead(429, { "content-type": "application/json", "retry-after": "0" });
+    res.end(JSON.stringify({ error: { code: "rate_limited", message: "You've used the free try-outs for this hour." } }));
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const dir = await mkdtemp(join(tmpdir(), "chartsly-cli-"));
+  await writeFile(join(dir, "d.csv"), "Month,Signups\nJan,1\n");
+  const env = { ...process.env, CHARTSLY_API_URL: `http://127.0.0.1:${server.address().port}/api`, CHARTSLY_CONFIG_DIR: dir };
+  delete env.CHARTSLY_API_KEY;
+  try {
+    await assert.rejects(run("node", [CLI, "chart", "d.csv", "-o", "out.png"], { cwd: dir, env }), (e) => e.code === 1 && /free try-outs/.test(e.stderr));
+  } finally { server.close(); }
+});
+
 // Against production, no key: a chart from a CSV file.
 test("chart draws a PNG from CSV with no key", async () => {
   const dir = await mkdtemp(join(tmpdir(), "chartsly-cli-"));

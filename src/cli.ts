@@ -94,7 +94,11 @@ function parseSets(sets: string[]): Record<string, any> {
 
 async function download(url: string): Promise<Uint8Array> {
   const res = await fetch(url);
-  if (!res.ok) throw new ChartslyError(res.status, { error: { code: "download_failed", message: `The picture could not be read (${res.status}).` } });
+  if (!res.ok) {
+    // An image URL refuses with the API's JSON error (a limit, a bad parameter): show its message.
+    const body = await res.json().catch(() => undefined);
+    throw new ChartslyError(res.status, body?.error?.message ? body : { error: { code: "download_failed", message: `The picture could not be read (${res.status}).` } });
+  }
   return new Uint8Array(await res.arrayBuffer());
 }
 
@@ -147,7 +151,7 @@ export async function main(argv: string[]): Promise<void> {
           if (columns.length > 21) fail("Without a key a chart takes up to 20 series. Set CHARTSLY_API_KEY for more.");
           url = chartUrl({
             type: values.type as any, labels: rows.map((r) => r[0] ?? ""), series: columns.slice(1).map((_, i) => rows.map((r) => (typeof r[i + 1] === "number" ? (r[i + 1] as number) : null))),
-            seriesLabels: columns.slice(1), title: values.title, format: format as any, width: values.width ? Number(values.width) : undefined, height: values.height ? Number(values.height) : undefined, scale: values.scale ? Number(values.scale) : undefined,
+            baseUrl, seriesLabels: columns.slice(1), title: values.title, format: format as any, width: values.width ? Number(values.width) : undefined, height: values.height ? Number(values.height) : undefined, scale: values.scale ? Number(values.scale) : undefined,
           });
           bytes = await download(url);
           url = undefined; // a keyless picture has no stored copy
@@ -264,7 +268,7 @@ export async function main(argv: string[]): Promise<void> {
       case "og": {
         const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { ...common, template: { type: "string" } } });
         if (!positionals[0] || !values.template) fail("og needs a page and a template: chartsly og https://example.com/post --template <id>");
-        process.stdout.write(`${ogUrl(values.template, positionals[0])}\n`);
+        process.stdout.write(`${ogUrl(values.template, positionals[0], { baseUrl: apiUrl(await load()) })}\n`);
         return;
       }
       case "whoami": {
