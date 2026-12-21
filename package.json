@@ -1,6 +1,6 @@
 {
   "name": "@chartsly/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Render images and charts from your terminal, and keep your templates as files in git.",
   "keywords": [
     "chartsly",
